@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Task Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="dashboard">
+    <h1>Student Task Management Dashboard</h1>
+    <p>Welcome, {{ session.get('student_name') }}!</p>
+    <a href="/logout">Logout</a>
+
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="message">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="stats">
+        <div class="stat">Total Tasks: {{ total }}</div>
+        <div class="stat">Pending: {{ pending }}</div>
+        <div class="stat">Completed: {{ completed }}</div>
+    </div>
+
+    <h2>Add New Task</h2>
+    <form action="/add" method="POST">
+        <input type="text" name="title" placeholder="Task title" required>
+        <textarea name="description" placeholder="Task description"></textarea>
+
+        <label>Priority</label>
+        <select name="priority">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+        </select>
+
+        <label>Deadline</label>
+        <input type="date" name="deadline">
+
+        <button type="submit">Add Task</button>
+    </form>
+
+    <h2>My Tasks</h2>
+    {% for task in tasks %}
+    <div class="task">
+        <h3>{{ task.title }}</h3>
+        <p>{{ task.description }}</p>
+        <p>Priority: {{ task.priority }}</p>
+        <p>Deadline: {{ task.deadline or 'Not set' }}</p>
+        <p>Status: {{ task.status }}</p>
+
+        {% if task.status == 'Pending' %}
+            <a href="/complete/{{ task.id }}">Mark Completed</a>
+        {% endif %}
+
+        <a href="/delete/{{ task.id }}">Delete</a>
+    </div>
+    {% else %}
+        <p>No tasks added yet.</p>
+    {% endfor %}
+</div>
+</body>
+</html>
